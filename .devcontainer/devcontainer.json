@@ -1,0 +1,11 @@
+{
+  "name": "chat-distribuido",
+  "image": "mcr.microsoft.com/devcontainers/python:3.13",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": {"version": "1.32.2", "helm": "none", "minikube": "none"}
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "forwardPorts": [8080],
+  "portsAttributes": {"8080": {"label": "chat"}}
+}

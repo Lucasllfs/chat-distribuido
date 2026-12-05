@@ -66,3 +66,17 @@ jobs:
           kubectl get pods -A
           kubectl describe pods
           kubectl logs -l app=chat --tail=100
+
+  codespaces:
+    # confere se o ambiente do Codespaces (.devcontainer) consegue subir o cluster
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: devcontainers/ci@v0.3
+        with:
+          push: never
+          runCmd: |
+            ./scripts/deploy-kind.sh
+            curl -fsS --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/readyz
+            BASE_URL=http://127.0.0.1:8080 BASE_URL2=http://127.0.0.1:8080 ./demo.sh

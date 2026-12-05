@@ -18,9 +18,10 @@ kubectl -n kube-system get deploy metrics-server -o yaml | grep -q kubelet-insec
   kubectl -n kube-system patch deploy metrics-server --type=json \
     -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
 
+kubectl get deploy chat >/dev/null 2>&1 && UPDATE=1 || UPDATE=0
 kubectl apply -f k8s/configmap.yaml -f k8s/redis.yaml -f k8s/chat.yaml -f k8s/hpa.yaml
-# garante que uma imagem reconstruída com a mesma tag seja usada
-kubectl rollout restart deploy/chat
+# em uma atualização, reinicia para usar a imagem reconstruída com a mesma tag
+[ "$UPDATE" = 0 ] || kubectl rollout restart deploy/chat
 kubectl rollout status deploy/redis --timeout=180s
 kubectl rollout status deploy/chat --timeout=180s
 kubectl get pods,svc,hpa

@@ -23,7 +23,8 @@ Clientes (navegador / curl)
 | redis-py | 8.2.0 |
 | gunicorn / gevent | 27.0.1 / 26.9.0 |
 | Redis (imagem) | 7.4-alpine |
-| Docker | **preencher com a saída de `docker --version`** |
+| Docker | 28.0.4 |
+| kubectl | 1.35.0 no GitHub Actions; 1.32.2 no Codespaces |
 | kind | 0.27.0 |
 | Kubernetes (nó do kind) | 1.32.2 |
 | metrics-server | 0.7.2 |
@@ -60,6 +61,14 @@ O acesso é por NodePort, e não por `kubectl port-forward`: o port-forward fixa
 
 ### GitHub Actions (sem instalar nada)
 `.github/workflows/ci.yml` roda a cada push: testes automatizados, demo com Docker Compose e, em um cluster kind, deploy, demo, teste de carga e conferência do HPA.
+
+### GitHub Codespaces (cluster no navegador)
+Em **Code → Codespaces → Create codespace on main**. Quando o ambiente estiver pronto:
+```bash
+./scripts/deploy-kind.sh
+BASE_URL=http://127.0.0.1:8080 BASE_URL2=http://127.0.0.1:8080 ./demo.sh
+```
+Abra a porta 8080 pela aba **Ports**. Consome a cota de Codespaces da conta: pare o ambiente depois de usar.
 
 ## API
 
