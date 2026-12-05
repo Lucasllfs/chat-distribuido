@@ -1,0 +1,15 @@
+# Duas cópias da aplicação + um Redis, para validar antes do Kubernetes.
+services:
+  redis:
+    image: redis:7.4-alpine
+  chat1:
+    build: .
+    image: chat:1.0
+    environment: {REDIS_URL: "redis://redis:6379/0", INSTANCE_NAME: copia-1}
+    ports: ["5001:5000"]
+    depends_on: [redis]
+  chat2:
+    image: chat:1.0
+    environment: {REDIS_URL: "redis://redis:6379/0", INSTANCE_NAME: copia-2}
+    ports: ["5002:5000"]
+    depends_on: [redis, chat1]

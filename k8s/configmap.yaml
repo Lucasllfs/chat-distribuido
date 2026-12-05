@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: chat-config
+data:
+  REDIS_URL: "redis://redis:6379/0"  # "redis" é o nome do Service
+  HISTORY_SIZE: "100"

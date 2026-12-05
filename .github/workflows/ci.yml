@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      redis:
+        image: redis:7.4-alpine
+        ports: ["6379:6379"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -v
+
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build
+      - run: |
+          for url in http://127.0.0.1:5001 http://127.0.0.1:5002; do
+            curl -fsS --retry 30 --retry-delay 1 --retry-all-errors "$url/readyz"
+          done
+      - run: ./demo.sh
+      - if: failure()
+        run: docker compose logs
+
+  kubernetes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: helm/kind-action@v1
+        with: {version: v0.27.0, install_only: true}
+      - run: docker --version && kind version && kubectl version --client
+      - run: ./scripts/deploy-kind.sh
+      - run: curl -fsS --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/readyz
+      - name: Demonstração no cluster
+        run: BASE_URL=http://127.0.0.1:8080 BASE_URL2=http://127.0.0.1:8080 ./demo.sh
+      - name: Carga no cluster
+        run: |
+          pip install -r requirements-dev.txt
+          CHAT_URL=http://127.0.0.1:8080 python -m pytest -v -s tests/test_cluster.py
+      - name: Estado do cluster e métricas do HPA
+        run: |
+          kubectl -n kube-system rollout status deploy/metrics-server --timeout=120s
+          for _ in $(seq 1 24); do
+            kubectl get hpa chat --no-headers | grep -qv unknown && break
+            sleep 5
+          done
+          kubectl get deploy,pods,svc,hpa,configmap
+          kubectl get hpa chat --no-headers | grep -qv unknown
+      - if: failure()
+        run: |
+          kubectl get pods -A
+          kubectl describe pods
+          kubectl logs -l app=chat --tail=100

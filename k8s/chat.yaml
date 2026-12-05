@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chat
+spec:
+  replicas: 2  # depois de aplicado, o HPA ajusta entre 2 e 6
+  selector:
+    matchLabels: {app: chat}
+  template:
+    metadata:
+      labels: {app: chat}
+    spec:
+      containers:
+        - name: chat
+          image: chat:1.0
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 5000}]
+          envFrom:
+            - configMapRef: {name: chat-config}
+          env:
+            - name: INSTANCE_NAME
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+          readinessProbe:  # sem Redis, o Pod sai do balanceamento
+            httpGet: {path: /readyz, port: 5000}
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:  # não depende do Redis, para não reiniciar à toa
+            httpGet: {path: /healthz, port: 5000}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            requests: {cpu: 100m, memory: 96Mi}  # o HPA calcula sobre o request
+            limits: {cpu: 500m, memory: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chat
+spec:
+  type: NodePort
+  selector: {app: chat}
+  ports: [{port: 80, targetPort: 5000, nodePort: 30080}]

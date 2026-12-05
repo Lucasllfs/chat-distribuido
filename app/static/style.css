@@ -1,0 +1,24 @@
+* { box-sizing: border-box; }
+body { margin: 0; display: grid; grid-template-columns: 240px 1fr 180px; height: 100vh;
+       font-family: system-ui, sans-serif; }
+aside, section { padding: 12px; background: #f3f4f6; overflow-y: auto; }
+main { display: flex; flex-direction: column; padding: 12px; min-height: 0; }
+h1 { font-size: 1.2rem; margin: 0; }
+h2 { font-size: 1rem; }
+ul, ol { list-style: none; padding: 0; }
+input, button { padding: 6px 8px; font: inherit; }
+form { display: flex; gap: 6px; }
+form input { flex: 1; min-width: 0; }
+label input { width: 100%; }
+#rooms button { width: 100%; margin-top: 4px; text-align: left; }
+#rooms button.active { font-weight: bold; }
+#messages { flex: 1; overflow-y: auto; }
+#messages li { padding: 4px 0; }
+#messages li button { margin-left: 8px; font-size: .75rem; padding: 0 6px; }
+#messages .deleted { color: #888; font-style: italic; }
+#status { color: #666; font-size: .85rem; }
+#error { color: #b00020; min-height: 1.2em; margin: 6px 0 0; }
+@media (max-width: 700px) {
+  body { grid-template-columns: 1fr; height: auto; }
+  main { height: 70vh; }
+}
