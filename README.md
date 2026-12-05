@@ -57,7 +57,7 @@ kind delete cluster --name chat   # para remover
 
 **Por que kind:** roda o cluster dentro do Docker, sem máquina virtual nem custo, é descrito por um arquivo versionado e comporta várias réplicas em um único nó, o que basta para demonstrar estado compartilhado e Pub/Sub.
 
-O acesso é por NodePort, e não por `kubectl port-forward`: o port-forward fixa um único Pod e esconderia o balanceamento. O cabeçalho `X-Instance` mostra qual Pod respondeu. Como o balanceamento é por conexão, duas conexões podem cair no mesmo Pod; nesse caso, rode a demo de novo.
+O acesso é por NodePort, e não por `kubectl port-forward`: o port-forward fixa um único Pod e esconderia o balanceamento. O cabeçalho `X-Instance` mostra qual Pod respondeu. Como o balanceamento é por conexão, o `demo.sh` reabre a segunda conexão SSE até ela cair em um Pod diferente da primeira.
 
 ### GitHub Actions (sem instalar nada)
 `.github/workflows/ci.yml` roda a cada push: testes automatizados, demo com Docker Compose e, em um cluster kind, deploy, demo, teste de carga e conferência do HPA.

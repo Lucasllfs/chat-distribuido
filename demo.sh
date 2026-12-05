@@ -35,9 +35,18 @@ echo "sala: $ROOM"
 
 step "2. Abrir duas conexões SSE simultâneas"
 curl -sSN -D "$TMP/h1" "$A/rooms/$ROOM/events" >"$TMP/sse1" & PIDS+=($!)
-curl -sSN -D "$TMP/h2" "$B/rooms/$ROOM/events" >"$TMP/sse2" & PIDS+=($!)
 wait_for "$TMP/sse1" '^event: presence' 10
-wait_for "$TMP/sse2" '^event: presence' 10
+# o Service escolhe o Pod por conexão: reabre a segunda até cair em outra réplica
+for attempt in $(seq 1 15); do
+  : >"$TMP/h2"; : >"$TMP/sse2"
+  curl -sSN -D "$TMP/h2" "$B/rooms/$ROOM/events" >"$TMP/sse2" & SSE2=$!
+  wait_for "$TMP/sse2" '^event: presence' 10
+  [ "$(instance "$TMP/h1")" != "$(instance "$TMP/h2")" ] && break
+  [ "$attempt" = 15 ] && fail "as duas conexões caíram sempre na mesma réplica"
+  kill "$SSE2" 2>/dev/null || true
+  wait "$SSE2" 2>/dev/null || true
+done
+PIDS+=("$SSE2")
 echo "conexão 1 atendida por: $(instance "$TMP/h1")"
 echo "conexão 2 atendida por: $(instance "$TMP/h2")"
 
