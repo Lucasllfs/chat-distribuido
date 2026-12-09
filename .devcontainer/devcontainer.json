@@ -3,9 +3,27 @@
   "image": "mcr.microsoft.com/devcontainers/python:3.13-bookworm",
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:2": {},
-    "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": {"version": "1.32.2", "helm": "none", "minikube": "none"}
+    "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": {
+      "version": "1.32.2",
+      "helm": "none",
+      "minikube": "none"
+    }
   },
   "postCreateCommand": "bash .devcontainer/setup.sh",
-  "forwardPorts": [8080],
-  "portsAttributes": {"8080": {"label": "chat"}}
+  "forwardPorts": [
+    8080,
+    5001,
+    5002
+  ],
+  "portsAttributes": {
+    "8080": {
+      "label": "chat (Service)"
+    },
+    "5001": {
+      "label": "chat Pod 1"
+    },
+    "5002": {
+      "label": "chat Pod 2"
+    }
+  }
 }

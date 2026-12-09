@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Demonstração do fluxo completo pela linha de comando.
 #   ./demo.sh                                              # tudo em http://127.0.0.1:5001 e :5002
+#                                                          # (local, Compose ou scripts/two-ports.sh)
 #   BASE_URL=http://127.0.0.1:8080 BASE_URL2=http://127.0.0.1:8080 ./demo.sh   # cluster
 set -euo pipefail
 

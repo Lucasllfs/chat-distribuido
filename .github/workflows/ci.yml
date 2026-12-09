@@ -46,8 +46,13 @@ jobs:
       - run: docker --version && kind version && kubectl version --client
       - run: ./scripts/deploy-kind.sh
       - run: curl -fsS --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/readyz
-      - name: Demonstração no cluster
+      - name: Demonstração no cluster (pelo Service)
         run: BASE_URL=http://127.0.0.1:8080 BASE_URL2=http://127.0.0.1:8080 ./demo.sh
+      - name: Demonstração no cluster (portas 5001 e 5002, um Pod em cada)
+        run: |
+          ./scripts/two-ports.sh
+          ./demo.sh
+          ./scripts/two-ports.sh stop
       - name: Carga no cluster
         run: |
           pip install -r requirements-dev.txt

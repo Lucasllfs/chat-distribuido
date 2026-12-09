@@ -50,14 +50,21 @@ docker compose up --build
 Requer Docker, kind e kubectl. A porta 8080 deve estar livre.
 ```bash
 ./scripts/deploy-kind.sh
-BASE_URL=http://127.0.0.1:8080 BASE_URL2=http://127.0.0.1:8080 ./demo.sh
+BASE_URL=http://127.0.0.1:8080 BASE_URL2=http://127.0.0.1:8080 ./demo.sh   # pelo Service
+./scripts/two-ports.sh            # 5001 -> um Pod, 5002 -> outro Pod
+./demo.sh                         # pelas portas 5001 e 5002
 kubectl get pods,hpa
 kind delete cluster --name chat   # para remover
 ```
 
 **Por que kind:** roda o cluster dentro do Docker, sem máquina virtual nem custo, é descrito por um arquivo versionado e comporta várias réplicas em um único nó, o que basta para demonstrar estado compartilhado e Pub/Sub.
 
-O acesso é por NodePort, e não por `kubectl port-forward`: o port-forward fixa um único Pod e esconderia o balanceamento. O cabeçalho `X-Instance` mostra qual Pod respondeu. Como o balanceamento é por conexão, o `demo.sh` reabre a segunda conexão SSE até ela cair em um Pod diferente da primeira.
+Há duas formas de chegar ao cluster, e as duas são demonstradas:
+
+- **Pelo Service (porta 8080, NodePort):** é o acesso de verdade, com balanceamento entre os Pods. O balanceamento é por conexão, então duas janelas podem cair no mesmo Pod; o `demo.sh` reabre a segunda conexão SSE até ela cair em outro Pod.
+- **Por Pod (portas 5001 e 5002):** `scripts/two-ports.sh` usa `kubectl port-forward` para ligar cada porta a um Pod fixo. Reproduz o exemplo do enunciado (duas cópias em portas distintas, em Pods diferentes) e garante que cada janela fala com uma réplica diferente.
+
+O cabeçalho `X-Instance` mostra qual Pod respondeu.
 
 ### GitHub Actions (sem instalar nada)
 `.github/workflows/ci.yml` roda a cada push: testes automatizados, demo com Docker Compose e, em um cluster kind, deploy, demo, teste de carga e conferência do HPA.
@@ -66,9 +73,10 @@ O acesso é por NodePort, e não por `kubectl port-forward`: o port-forward fixa
 Em **Code → Codespaces → Create codespace on main**. Quando o ambiente estiver pronto:
 ```bash
 ./scripts/deploy-kind.sh
-BASE_URL=http://127.0.0.1:8080 BASE_URL2=http://127.0.0.1:8080 ./demo.sh
+./scripts/two-ports.sh
+./demo.sh
 ```
-Abra a porta 8080 pela aba **Ports**. Consome a cota de Codespaces da conta: pare o ambiente depois de usar.
+Pela aba **Ports**, abra a 5001 em uma janela e a 5002 em outra (um Pod em cada), ou a 8080 para passar pelo Service. Consome a cota de Codespaces da conta: pare o ambiente depois de usar.
 
 ## API
 
