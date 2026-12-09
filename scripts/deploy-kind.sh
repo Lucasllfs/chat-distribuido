@@ -27,5 +27,5 @@ kubectl rollout status deploy/chat --timeout=180s
 kubectl get pods,svc,hpa
 
 echo
-echo "Aplicação em http://127.0.0.1:8080"
-echo "Demo: BASE_URL=http://127.0.0.1:8080 BASE_URL2=http://127.0.0.1:8080 ./demo.sh"
+echo "Aplicação em http://127.0.0.1:8080 (pelo Service)"
+echo "Um Pod em cada porta: ./scripts/two-ports.sh  ->  http://127.0.0.1:5001 e :5002, depois ./demo.sh"
